@@ -117,7 +117,7 @@ def write_bronze_s3(bucket_name: str, articles: List[Dict[str, Any]], now_utc: d
 
 
 def write_gold_dynamodb(table_name: str, clusters: List[Dict[str, Any]], top_n: int = 40) -> int:
-    dynamodb = boto3.resource("dynamodb")
+    dynamodb: DynamoDBServiceResource = boto3.resource("dynamodb")  # type: ignore[assignment]
     table = dynamodb.Table(table_name)
     written = 0
 
@@ -127,7 +127,6 @@ def write_gold_dynamodb(table_name: str, clusters: List[Dict[str, Any]], top_n: 
             written += 1
 
     return written
-
 
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     now_utc = datetime.now(timezone.utc)

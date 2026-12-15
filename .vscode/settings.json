@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/etl-pipeline/.venv/bin/python",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/etl-pipeline",
+    "${workspaceFolder}/backend-api"
+  ]
+}

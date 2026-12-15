@@ -1,7 +1,7 @@
 import hashlib
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, Dict, List, Set, Tuple
 
 STOPWORDS: Set[str] = {
@@ -126,7 +126,6 @@ def cluster_and_score_articles(
     """
     clusters: List[Dict[str, Any]] = []
 
-    # Sort newest first so the freshest headline anchors each cluster
     sorted_articles = sorted(
         articles,
         key=lambda x: x["published_dt"],
@@ -172,7 +171,6 @@ def cluster_and_score_articles(
         sources = sorted({a["source"] for a in cluster_articles})
         latest_dt = max(a["published_dt"] for a in cluster_articles)
 
-        # Deterministic cluster ID for idempotent DynamoDB upserts within the day
         normalized_key = f"{date_bucket}:{'-'.join(sorted(list(cluster['_tokens']))[:6])}"
         cluster_id = hashlib.sha1(normalized_key.encode("utf-8")).hexdigest()[:16]
 
@@ -195,7 +193,7 @@ def cluster_and_score_articles(
             "effective_age_hours": effective_age,
             "last_seen_utc": latest_dt.isoformat(),
             "updated_at_utc": now_utc.isoformat(),
-            "ttl": int(now_utc.timestamp()) + (14 * 86400),  # 14-day retention in Gold table
+            "ttl": int(now_utc.timestamp()) + (14 * 86400),
         })
 
     scored_clusters.sort(key=lambda c: c["velocity_score"], reverse=True)
